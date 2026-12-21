@@ -126,12 +126,35 @@ function errorWidget(message) {
   return w;
 }
 
+/** No Parameter yet: list the widget ids the server has, best fits for this size first. */
+async function pickerWidget(family) {
+  try {
+    const req = new Request(`${BASE_URL}/w?t=${encodeURIComponent(TOKEN)}`);
+    req.timeoutInterval = 15;
+    const all = await req.loadJSON();
+    if (!all.length) return errorWidget("No widgets yet. Ask your agent to create one.");
+    const sorted = all.filter((x) => x.size === family).concat(all.filter((x) => x.size !== family));
+    const w = new ListWidget();
+    w.backgroundColor = new Color("#0d1117");
+    w.setPadding(12, 14, 12, 14);
+    addLine(w, "Edit Widget → Parameter:", Font.boldSystemFont(13), "#e6edf3");
+    w.addSpacer(4);
+    const max = family === "small" ? 3 : family === "medium" ? 4 : 10;
+    for (const x of sorted.slice(0, max)) {
+      addLine(w, `${x.id}${x.size === family ? "" : `  (${x.size})`}`, Font.mediumMonospacedSystemFont(12), x.size === family ? "#2f81f7" : "#8b949e");
+    }
+    return w;
+  } catch (e) {
+    return errorWidget(`Can't reach ${BASE_URL}: ${e.message || e}`);
+  }
+}
+
 async function main() {
   const id = (args.widgetParameter || "").trim();
   const family = config.widgetFamily || "medium";
   let widget;
   if (!id) {
-    widget = errorWidget("Edit this widget and set Parameter to a widget id from your agent.");
+    widget = await pickerWidget(family);
   } else {
     try {
       widget = render(await load(id), family);

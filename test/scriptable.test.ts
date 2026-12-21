@@ -100,8 +100,14 @@ describe("Scriptable host script", () => {
     expect(w.refreshAfterDate!.getTime()).toBeGreaterThan(Date.now() + 29 * 60_000);
   });
 
-  it("explains a missing parameter and an unknown id instead of crashing", async () => {
-    expect(allText(await runHost(source, "")).join(" ")).toMatch(/set Parameter/);
+  it("lists widget ids when Parameter is empty, best size first", async () => {
+    putWidget({ id: "tiny", title: "T", size: "small", blocks: [{ type: "text", text: "x" }] });
+    const texts = allText(await runHost(source, "", "small"));
+    expect(texts[0]).toBe("Edit Widget → Parameter:");
+    expect(texts.slice(1)).toEqual(["tiny", "dash  (large)"]);
+  });
+
+  it("explains an unknown id instead of crashing", async () => {
     expect(allText(await runHost(source, "nope")).join(" ")).toMatch(/HTTP 404/);
   });
 
