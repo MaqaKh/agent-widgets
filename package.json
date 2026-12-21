@@ -1,0 +1,50 @@
+{
+  "name": "agent-widgets",
+  "version": "0.1.0",
+  "description": "Let any AI agent (Claude Code, Codex, OpenCode, Hermes) put live widgets on your phone's home screen. Self-hosted, any model.",
+  "type": "module",
+  "bin": {
+    "agent-widgets": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "host",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "demo": "node dist/cli.js serve",
+    "prepare": "tsc -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "widgets",
+    "ios",
+    "scriptable",
+    "home-screen",
+    "claude-code",
+    "codex",
+    "opencode",
+    "agents"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaqaKh/agent-widgets.git"
+  }
+}
