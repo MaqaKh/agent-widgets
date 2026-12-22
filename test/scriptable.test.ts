@@ -116,4 +116,15 @@ describe("Scriptable host script", () => {
     expect(texts).toContain("• Fix login");
     expect(texts).not.toContain("#42");
   });
+
+  it("fits as many list rows as the size has room for", async () => {
+    const data = Array.from({ length: 12 }, (_, i) => ({ t: `row ${i}` }));
+    const list = { type: "list" as const, items: "{{data}}", itemText: "{{item.t}}", max: 12 };
+    putWidget({ id: "titled", title: "T", source: { type: "static", data }, blocks: [{ type: "text", text: "Top", style: "title" }, list] });
+    putWidget({ id: "counted", title: "T", source: { type: "static", data }, blocks: [{ type: "metric", label: "n", value: "{{data.length}}" }, list] });
+    const rows = async (id: string, size: string) => allText(await runHost(source, id, size)).filter((t) => t.startsWith("• ")).length;
+    expect(await rows("titled", "medium")).toBe(5);
+    expect(await rows("counted", "medium")).toBe(3);
+    expect(await rows("titled", "large")).toBe(12);
+  });
 });

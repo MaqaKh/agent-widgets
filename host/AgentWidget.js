@@ -57,6 +57,19 @@ function spark(values, accent) {
   return ctx.getImage();
 }
 
+// Points each block takes, and the content height of each size on the smallest iPhones.
+const HEIGHT = { small: 117, medium: 117, large: 287 };
+const BLOCK = { metric: 52, progress: 28, sparkline: 38 };
+const TEXT = { title: 22, body: 36, caption: 16 };
+const ROW = 15;
+
+/** How many list rows fit once every other block and the footer have their space. */
+function listRows(blocks, family) {
+  const lists = blocks.filter((b) => b.type === "list").length || 1;
+  const used = blocks.reduce((n, b) => n + (b.type === "text" ? TEXT[b.style] || 36 : BLOCK[b.type] || 4), 15);
+  return Math.max(1, Math.floor(((HEIGHT[family] || HEIGHT.medium) - used) / ROW / lists));
+}
+
 function render(data, family) {
   const t = data.theme;
   const w = new ListWidget();
@@ -65,7 +78,7 @@ function render(data, family) {
   if (data.url) w.url = data.url;
   w.refreshAfterDate = new Date(Date.now() + Math.max(5, data.refreshMinutes || 30) * 60 * 1000);
 
-  const listMax = family === "small" ? 3 : family === "medium" ? 4 : 10;
+  const listMax = listRows(data.blocks, family);
   for (const b of data.blocks) {
     if (b.type === "text") {
       const font = b.style === "title" ? Font.boldSystemFont(15) : b.style === "caption" ? Font.systemFont(10) : Font.systemFont(13);
