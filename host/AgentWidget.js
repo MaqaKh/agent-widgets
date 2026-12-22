@@ -61,13 +61,13 @@ function spark(values, accent) {
 const HEIGHT = { small: 117, medium: 117, large: 287 };
 const BLOCK = { metric: 52, progress: 28, sparkline: 38 };
 const TEXT = { title: 22, body: 36, caption: 16 };
-const ROW = 15;
+const ROW = { small: 15, medium: 15, large: 19 };
 
 /** How many list rows fit once every other block and the footer have their space. */
 function listRows(blocks, family) {
   const lists = blocks.filter((b) => b.type === "list").length || 1;
   const used = blocks.reduce((n, b) => n + (b.type === "text" ? TEXT[b.style] || 36 : BLOCK[b.type] || 4), 15);
-  return Math.max(1, Math.floor(((HEIGHT[family] || HEIGHT.medium) - used) / ROW / lists));
+  return Math.max(1, Math.floor(((HEIGHT[family] || HEIGHT.medium) - used) / (ROW[family] || ROW.medium) / lists));
 }
 
 function render(data, family) {
@@ -109,13 +109,13 @@ function render(data, family) {
         const row = w.addStack();
         row.layoutHorizontally();
         const a = row.addText(`• ${item.text}`);
-        a.font = Font.systemFont(12);
+        a.font = Font.systemFont(family === "large" ? 15 : 12);
         a.textColor = color(t.text);
         a.lineLimit = 1;
         if (item.detail && family !== "small") {
           row.addSpacer();
           const d = row.addText(item.detail);
-          d.font = Font.systemFont(11);
+          d.font = Font.systemFont(family === "large" ? 13 : 11);
           d.textColor = color(t.muted);
         }
       }

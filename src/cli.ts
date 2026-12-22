@@ -102,11 +102,11 @@ async function main(argv: string[]): Promise<void> {
         title: "Hacker News",
         size: "large",
         refreshMinutes: 15,
-        source: { type: "http", url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=8", pick: "hits" },
+        source: { type: "http", url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12", pick: "hits" },
         url: "https://news.ycombinator.com",
         blocks: [
           { type: "text", text: "HN front page", style: "title" },
-          { type: "list", items: "{{data}}", itemText: "{{item.title}}", itemDetail: "▲{{item.points}}", max: 7 },
+          { type: "list", items: "{{data}}", itemText: "{{item.title}}", itemDetail: "▲{{item.points}}", max: 12 },
         ],
       });
       await refreshWidget("hn-top");
