@@ -12,6 +12,10 @@ It designs the widget, checks a preview, and saves it. Your phone picks it up, a
 
 <sub>A real run of the MCP server against a made-up API. The phone is a drawing around the browser preview, and the wait between refreshes is cut. Rebuild it with `node scripts/demo.mjs`.</sub>
 
+**On a real iPhone,** the Hacker News widget from `agent-widgets demo`:
+
+<img src="docs/iphone.png" width="320" alt="A large iPhone widget listing twelve Hacker News stories with their scores, updated 10:29">
+
 ## Why
 
 Claude's app got home screen widgets on 14 December 2026, in beta for paid plans. agent-widgets brings the idea to **every agent** you already use, without a hosted service in the middle:
@@ -20,8 +24,8 @@ Claude's app got home screen widgets on 14 December 2026, in beta for paid plans
 - **No account and no hosted service.** Your machine fetches the data with your own credentials and serves it straight to your phone.
 - **Refreshing costs no tokens.** Your machine re-runs the data source every 5 minutes to 24 hours, as you set it. No model is involved.
 - **Whole layouts, not just a number.** Metrics, lists, progress bars and sparklines, arranged by your agent.
-- **No app to install from a store on iOS.** It renders through [Scriptable](https://scriptable.app), a free iOS app, with one host script.
-- **Safe by design.** The phone gets resolved JSON and draws it. No code from the server ever runs on your phone.
+- **One free app on the phone.** [Scriptable](https://scriptable.app) draws every widget with a single script you paste in once.
+- **Widgets are data, not code.** Your agent sends a layout; the script on your phone only draws it.
 
 ## Quick start
 
@@ -31,6 +35,8 @@ npm install -g https://github.com/MaqaKh/agent-widgets/releases/download/v0.1.0/
 agent-widgets demo      # four example widgets
 agent-widgets serve     # keep this running
 ```
+
+The computer running `serve` has to stay awake for widgets to update.
 
 `serve` prints a browser preview link and the iOS host-script link.
 
@@ -51,11 +57,20 @@ Any other MCP client (Codex, OpenCode, Hermes, Cursor…): add a stdio server wi
 3. Long-press the home screen → **+** → Scriptable → choose a size → **Edit Widget**.
 4. Script: **AgentWidget**. Parameter: your widget id (for example `pr-queue`).
 
-Your phone needs to reach the machine running `serve`: the same Wi-Fi, [Tailscale](https://tailscale.com), or a tunnel. If the address differs from what `serve` detects, run `agent-widgets set-url http://your-address:7781`, restart `serve`, and copy the script to your phone again.
-
-If the phone says it can't reach the server on the same Wi-Fi, your router may be keeping devices apart (common on guest and some home networks). Tailscale gets around that.
-
 Or just ask your agent: *"how do I put it on my phone?"* It calls `phone_setup` and walks you through it.
+
+### Reaching your computer from the phone
+
+**Same Wi-Fi** works on many home networks. If the phone can't reach the server, your router may be keeping devices apart.
+
+**[Tailscale](https://tailscale.com)** gets around that, works away from home and encrypts the connection. Install it on both devices, then:
+
+```bash
+agent-widgets set-url http://<your computer's Tailscale IP>:7781
+AGENT_WIDGETS_HOST=<the same IP> agent-widgets serve
+```
+
+After changing the address, copy the script to your phone again.
 
 ## What your agent gets
 
@@ -87,6 +102,8 @@ A widget is a title, one data source and up to 12 blocks. Strings can contain bi
 }
 ```
 
+This example runs a shell command, so turn those on first with `agent-widgets allow-commands`.
+
 **Sources:** `static` (fixed data), `http` (JSON from a URL, with optional `pick` path), `command` (a shell command that prints JSON).
 
 **Blocks:** `text` (title, body, caption), `metric` (big number with a coloured delta; set `higherIsBetter: false` for latency or cost), `progress`, `list`, `sparkline`.
@@ -98,8 +115,8 @@ A widget is a title, one data source and up to 12 blocks. Strings can contain bi
 - **Command sources are off by default.** They run shell commands as you, so you turn them on yourself with `agent-widgets allow-commands`.
 - **Every request needs a token.** It's generated on first run and stored in `~/.agent-widgets/config.json` (mode 600). Treat it like a password: anyone with it can read your widgets.
 - **The server is read-only.** Over HTTP it only serves GET requests. Widgets are created through the MCP server on your own machine.
-- **No code runs on the phone.** Bindings are dot paths, not expressions. The phone only draws resolved JSON.
-- If you expose the server beyond your LAN, use Tailscale or a tunnel with HTTPS rather than opening a port.
+- **Widgets can't run code on the phone.** Bindings are dot paths, not expressions, and the script never evaluates what the server sends.
+- **`serve` uses plain HTTP and listens on every network interface by default.** On shared Wi-Fi, others could read the token and your widgets. Use Tailscale as shown above, and don't open the port to the internet.
 
 ## CLI
 
@@ -114,7 +131,7 @@ agent-widgets set-url <url>      Address the phone should use
 agent-widgets token              Print the phone token
 ```
 
-Set `AGENT_WIDGETS_HOME` to keep data somewhere other than `~/.agent-widgets`, and `AGENT_WIDGETS_PORT` to change the port (default 7781).
+Set `AGENT_WIDGETS_HOME` to keep data somewhere other than `~/.agent-widgets`, `AGENT_WIDGETS_PORT` to change the port (default 7781), and `AGENT_WIDGETS_HOST` to listen on one address only.
 
 ## Limits (v0.1)
 
@@ -129,8 +146,9 @@ Set `AGENT_WIDGETS_HOME` to keep data somewhere other than `~/.agent-widgets`, a
 
 ## Roadmap
 
-- **Next: Android,** with a native widget host (Jetpack Glance), Lock Screen and StandBy sizes, refresh on change via webhook, tap actions that call back to your agent
-- **v0.3:** a shared gallery of widget recipes (`gh`, Linear, Stripe, Grafana, Home Assistant…), plus one-command install for popular agents
+- **Next: Android,** with a native widget host (Jetpack Glance)
+- **Then:** Lock Screen and StandBy sizes, refresh on change via webhook, tap actions that call back to your agent
+- **Later:** a shared gallery of widget recipes (`gh`, Linear, Stripe, Grafana, Home Assistant…), plus one-command install for popular agents
 
 ## Development
 
