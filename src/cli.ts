@@ -12,7 +12,7 @@ Usage:
   agent-widgets serve              Run the refresher + phone server (keep it running)
   agent-widgets mcp                MCP server over stdio (add this to your agent)
   agent-widgets list               Show every widget as text
-  agent-widgets demo               Add two example widgets
+  agent-widgets demo               Add four example widgets
   agent-widgets allow-commands     Let widgets run shell commands on this machine
   agent-widgets deny-commands      Turn command sources off again
   agent-widgets set-url <url>      Address the phone uses (LAN IP, Tailscale, tunnel)
@@ -110,7 +110,7 @@ async function main(argv: string[]): Promise<void> {
         ],
       });
       await refreshWidget("hn-top");
-      console.log("Added demo widgets: hello, hn-top\n");
+      console.log("Added demo widgets: hello, pr-queue, latency (made-up data), hn-top (live)\n");
       console.log(listWidgets().map((w) => toText(resolveWidget(w))).join("\n\n"));
       return;
     }
@@ -129,7 +129,7 @@ async function main(argv: string[]): Promise<void> {
       const cfg = loadConfig();
       cfg.publicUrl = new URL(arg).toString().replace(/\/$/, "");
       saveConfig(cfg);
-      console.log(`phone URL set to ${cfg.publicUrl}`);
+      console.log(`phone URL set to ${cfg.publicUrl}\nRestart serve, then copy the host script to your phone again.`);
       return;
     }
 

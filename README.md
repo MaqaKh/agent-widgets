@@ -1,51 +1,48 @@
 # agent-widgets
 
-**Your agent can now put live widgets on your phone's home screen.** Any agent, any model, self-hosted.
+**Ask your agent for a widget. It shows up on your iPhone and keeps itself updated.** Any agent, any model, on your own machine, with no account.
 
 Ask Claude Code, Codex, OpenCode, Hermes or any MCP client:
 
 > "Put the PRs waiting on my review on my phone."
 
-It builds the widget, checks the preview, and 20 seconds later it's on your home screen, refreshing on its own.
+It designs the widget, checks a preview, and saves it. Your phone picks it up, and it refreshes without using your model.
 
-![Widgets rendered by agent-widgets](docs/preview.png)
+![An agent creates a checkout health widget; the error count then rises and turns red](docs/demo.gif)
+
+<sub>A real run of the MCP server against a made-up API. The phone is a drawing around the browser preview, and the wait between refreshes is cut. Rebuild it with `node scripts/demo.mjs`.</sub>
 
 ## Why
 
-Phone widgets built from a chat are suddenly a thing. Claude's app got them on 14 December 2026, in beta for paid plans. agent-widgets brings the same idea to **every agent** you already use:
+Claude's app got home screen widgets on 14 December 2026, in beta for paid plans. agent-widgets brings the idea to **every agent** you already use, without a hosted service in the middle:
 
 - **Any agent, any model.** It's an MCP server, so Claude Code, Codex, OpenCode, Hermes or a local model can all drive it.
-- **Your data stays yours.** Widgets refresh on your own machine, with your own credentials and APIs. Nothing goes through a vendor's cloud.
-- **No refresh quota.** Data refreshes as often as you set it (5 minutes to 24 hours), at no model cost: refreshes run your data source, not an LLM.
+- **No account and no hosted service.** Your machine fetches the data with your own credentials and serves it straight to your phone.
+- **Refreshing costs no tokens.** Your machine re-runs the data source every 5 minutes to 24 hours, as you set it. No model is involved.
+- **Whole layouts, not just a number.** Metrics, lists, progress bars and sparklines, arranged by your agent.
 - **No app to install from a store on iOS.** It renders through [Scriptable](https://scriptable.app), a free iOS app, with one host script.
 - **Safe by design.** The phone gets resolved JSON and draws it. No code from the server ever runs on your phone.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/MaqaKh/agent-widgets && cd agent-widgets
-npm install && npm run build
-node dist/cli.js demo      # two example widgets
-node dist/cli.js serve     # keep this running
+# Node 20 or newer
+npm install -g https://github.com/MaqaKh/agent-widgets/releases/download/v0.1.0/agent-widgets-0.1.0.tgz
+agent-widgets demo      # four example widgets
+agent-widgets serve     # keep this running
 ```
 
 `serve` prints a browser preview link and the iOS host-script link.
 
 ### Connect your agent
 
-The MCP server runs over stdio:
-
-```bash
-node /path/to/agent-widgets/dist/cli.js mcp
-```
-
 Claude Code:
 
 ```bash
-claude mcp add agent-widgets -- node /path/to/agent-widgets/dist/cli.js mcp
+claude mcp add agent-widgets -- agent-widgets mcp
 ```
 
-Other agents (Codex, OpenCode, Hermes, Cursor…) take the same command in their MCP server settings.
+Any other MCP client (Codex, OpenCode, Hermes, Cursor…): add a stdio server with the command `agent-widgets mcp`.
 
 ### Put it on your iPhone
 
@@ -54,7 +51,9 @@ Other agents (Codex, OpenCode, Hermes, Cursor…) take the same command in their
 3. Long-press the home screen → **+** → Scriptable → choose a size → **Edit Widget**.
 4. Script: **AgentWidget**. Parameter: your widget id (for example `pr-queue`).
 
-Your phone needs to reach the machine running `serve`: the same Wi-Fi, [Tailscale](https://tailscale.com), or a tunnel. If the address differs from what `serve` detects, run `agent-widgets set-url http://your-address:7781`.
+Your phone needs to reach the machine running `serve`: the same Wi-Fi, [Tailscale](https://tailscale.com), or a tunnel. If the address differs from what `serve` detects, run `agent-widgets set-url http://your-address:7781`, restart `serve`, and copy the script to your phone again.
+
+If the phone says it can't reach the server on the same Wi-Fi, your router may be keeping devices apart (common on guest and some home networks). Tailscale gets around that.
 
 Or just ask your agent: *"how do I put it on my phone?"* It calls `phone_setup` and walks you through it.
 
@@ -123,16 +122,21 @@ Set `AGENT_WIDGETS_HOME` to keep data somewhere other than `~/.agent-widgets`, a
 - **No native Android app yet.** The browser preview works on Android meanwhile.
 - **Command and HTTP sources run on the machine running `serve`.** If that machine sleeps, widgets show their last data with the time it was updated.
 
+## Similar projects
+
+- **Claude's home screen widgets:** built into the Claude app. Pick those if Claude is the only agent you use.
+- **[WidgetDash](https://github.com/purian/widgetdash-mcp):** an MCP server for its own iPhone app. It also does Lock Screen and Live Activities, which this doesn't. It needs API keys and sends values through its hosted API.
+
 ## Roadmap
 
-- **v0.2:** native Android widget host (Jetpack Glance), Lock Screen and StandBy sizes, refresh on change via webhook, tap actions that call back to your agent
+- **Next: Android,** with a native widget host (Jetpack Glance), Lock Screen and StandBy sizes, refresh on change via webhook, tap actions that call back to your agent
 - **v0.3:** a shared gallery of widget recipes (`gh`, Linear, Stripe, Grafana, Home Assistant…), plus one-command install for popular agents
 
 ## Development
 
 ```bash
-npm install
-npm run build
+git clone https://github.com/MaqaKh/agent-widgets && cd agent-widgets
+npm install     # also builds
 npm test        # unit, HTTP, MCP (in memory and over stdio), and the iOS script against a mocked Scriptable runtime
 ```
 
