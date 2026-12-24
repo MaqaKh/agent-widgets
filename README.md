@@ -31,7 +31,7 @@ Claude's app got home screen widgets on 14 December 2026, in beta for paid plans
 
 ```bash
 # Node 20 or newer
-npm install -g https://github.com/MaqaKh/agent-widgets/releases/download/v0.1.0/agent-widgets-0.1.0.tgz
+npm install -g https://github.com/megadjou/agent-widgets/releases/download/v0.1.0/agent-widgets-0.1.0.tgz
 agent-widgets demo      # four example widgets
 agent-widgets serve     # keep this running
 ```
@@ -153,7 +153,7 @@ Set `AGENT_WIDGETS_HOME` to keep data somewhere other than `~/.agent-widgets`, `
 ## Development
 
 ```bash
-git clone https://github.com/MaqaKh/agent-widgets && cd agent-widgets
+git clone https://github.com/megadjou/agent-widgets && cd agent-widgets
 npm install     # also builds
 npm test        # unit, HTTP, MCP (in memory and over stdio), and the iOS script against a mocked Scriptable runtime
 ```

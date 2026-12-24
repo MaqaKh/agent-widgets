@@ -1,4 +1,4 @@
-// AgentWidget: Scriptable host for agent-widgets (https://github.com/MaqaKh/agent-widgets)
+// AgentWidget: Scriptable host for agent-widgets (https://github.com/megadjou/agent-widgets)
 // Install once. For each home screen widget, set Parameter to the widget id your agent created.
 // Everything is drawn from resolved JSON; this script never evaluates code from the server.
 
